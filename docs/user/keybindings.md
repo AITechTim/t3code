@@ -26,6 +26,12 @@ Configure whether `Enter` sends or requires `mod+Enter` in **Settings → Chat �
 
 In the model picker, use `Left`/`Shift+Tab` to move to the provider list, `Right` to return to search or move into effort levels, and `Up`/`Down`/`Enter` to select.
 
+## Copy the last assistant reply
+
+On desktop, press **Cmd+Option+C** on macOS or **Ctrl+Alt+C** on Windows and Linux, or choose **Copy Last Assistant Reply** in the command palette. The shortcut copies the latest completed reply in the focused chat as Markdown, just like **Copy message**. While an answer streams, it copies the previous completed reply. If there is none, the clipboard stays unchanged.
+
+The default binding (`thread.copyLastReply`, `mod+alt+c`) leaves terminal and preview shortcuts alone. You can remap it in **Settings → Keybindings** when the server supports the command.
+
 ## Copy pull request and thread references
 
 - `mod+shift+c`: Copies the open PR's URL (or copies a thread chip link when no PR is open).

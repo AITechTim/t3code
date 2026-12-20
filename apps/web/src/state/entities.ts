@@ -353,6 +353,11 @@ export function waitForProjectRemoval(ref: ScopedProjectRef, timeoutMs = 5_000):
   });
 }
 
+/** Read full assistant text only on demand, without subscribing to streaming updates. */
+export function readThreadProjection(ref: ScopedThreadRef) {
+  return appAtomRegistry.get(environmentThreadDetails.threadAtom(ref))?.projection ?? null;
+}
+
 /** The thread's loaded timeline, for a handler that reads it once instead of subscribing. */
 export function readThreadTurnItems(ref: ScopedThreadRef) {
   return (

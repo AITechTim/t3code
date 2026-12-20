@@ -2,6 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { ORCHESTRATION_V2_WS_METHODS, ThreadId, WS_METHODS } from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 import type * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
@@ -110,6 +111,34 @@ vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
   ...(await original()),
   trackRpcRequestSent: () => {},
 }));
+
+it("copies the latest assistant Markdown from the chat while focus stays in the composer", async () => {
+  const thread = threadWithHistory("copy-reply", 2);
+  using _environment = installFakeEnvironment([thread], {
+    // Exercise the desktop command with an explicit binding in the web test client.
+    keybindings: compileResolvedKeybindingsConfig([
+      { key: "ctrl+alt+c", command: "thread.copyLastReply" },
+    ]),
+  });
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, { router: false });
+  await expect.element(page.getByText(`Answer 1 for ${thread.id}.`)).toBeVisible();
+  const editor = page.getByTestId("composer-editor");
+  await userEvent.click(editor);
+  using copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+  await userEvent.keyboard("{Control>}{Alt>}C{/Alt}{/Control}");
+  const last = thread.items.at(-1)!;
+  if (last.type !== "assistant_message") throw new Error("Expected an assistant message");
+  expect(copy).toHaveBeenCalledExactlyOnceWith(last.text);
+  await expect.element(editor).toHaveFocus();
+});
 
 it("a new draft does not load its reserved thread before the server lists it", async () => {
   using _environment = installFakeEnvironment([]);

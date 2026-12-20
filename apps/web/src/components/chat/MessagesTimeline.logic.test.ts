@@ -29,12 +29,48 @@ import { MessageId, RunId } from "@t3tools/contracts";
 import {
   computeStableMessagesTimelineRows,
   deriveMessagesTimelineRows,
+  lastAssistantReplyForCopy,
   liveAnswerPreview,
   deriveMessagesTimelineRowsWithState,
   type MessagesTimelineRow,
   workEntryDisplayLabel,
   workEntryIsVisibleInGroup,
 } from "./MessagesTimeline.logic";
+
+it("copies the most recent finished answer, skipping partial, async and unsuccessful turns", () => {
+  const { visibleTurnItems, runId, historyRunId } = makeStreamingTimelineFixture("Streaming");
+  expect(lastAssistantReplyForCopy({ visibleTurnItems, runs: [] })).toBe("Done");
+  expect(
+    lastAssistantReplyForCopy({
+      visibleTurnItems,
+      runs: [{ id: historyRunId, status: "interrupted" }],
+    }),
+  ).toBeNull();
+
+  const row = visibleTurnItems.at(-1)!;
+  if (row.item.type !== "assistant_message") throw new Error("Expected an assistant message");
+  const answer = {
+    ...row.item,
+    status: "completed" as const,
+    streaming: false,
+    text: "**Answer**\n",
+  };
+  const copy = (
+    item: OrchestrationV2TurnItem,
+    status: "running" | "failed" | "completed" = "completed",
+  ) =>
+    lastAssistantReplyForCopy({
+      visibleTurnItems: [...visibleTurnItems.slice(0, -1), { ...row, item }],
+      runs: [{ id: runId, status }],
+    });
+  expect(copy(answer, "running")).toBe("Done");
+  expect(copy(answer, "failed")).toBe("Done");
+  expect(copy({ ...answer, phase: "commentary" })).toBe("Done");
+  expect(copy({ ...answer, phase: "partial_answer" })).toBe("Done");
+  expect(copy({ ...answer, delivery: "async" })).toBe("Done");
+  expect(copy({ ...answer, text: " " })).toBe("Done");
+  expect(copy({ ...answer, phase: "final_answer" })).toBe("**Answer**\n");
+});
 
 describe("deriveMessagesTimelineRows", () => {
   it.each(["waiting"] as const)(

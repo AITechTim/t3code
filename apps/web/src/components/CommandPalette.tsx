@@ -69,6 +69,7 @@ import {
   ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
+  CopyIcon,
   CornerLeftUpIcon,
   FileSearchIcon,
   FolderGit2Icon,
@@ -111,6 +112,7 @@ import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useActiveCopyReferenceTarget } from "../hooks/useActiveCopyReferenceTarget";
+import { copyLastReply } from "../lib/copyLastReply";
 import { copyActiveReference } from "../lib/copyThreadReference";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
 import {
@@ -621,12 +623,11 @@ function OpenCommandPaletteDialog(props: {
   const threads = filterSearchableThreads(useVisibleThreadShells());
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const providersByEnvironment = useEnvironmentProviders();
-  const activeThreadRefForSubagents = activeThread
+  const activeChatThreadRef = activeThread
     ? scopeThreadRef(activeThread.environmentId, activeThread.id)
     : null;
-  const activeThreadProjection =
-    useQuietThreadProjection(activeThreadRefForSubagents)?.projection ?? null;
-  const activeDescendantSubagentShells = useDescendantSubagentShells(activeThreadRefForSubagents);
+  const activeThreadProjection = useQuietThreadProjection(activeChatThreadRef)?.projection ?? null;
+  const activeDescendantSubagentShells = useDescendantSubagentShells(activeChatThreadRef);
   const { changeThemeItem, changeAppearanceItem, themeEditorItem } = useCommandPaletteThemeItems();
   const portForwardItem = useCommandPalettePortForwardItem({
     activeThread: activeThread ?? null,
@@ -1734,6 +1735,22 @@ function OpenCommandPaletteDialog(props: {
         });
       }
     }
+  }
+
+  const replyThread =
+    desktopBridge && pathname !== "/pull-requests" && pathname !== "/issues"
+      ? activeChatThreadRef
+      : null;
+  if (replyThread !== null) {
+    actionItems.push({
+      kind: "action",
+      value: "action:copy-last-reply",
+      searchTerms: ["copy", "last", "assistant", "reply", "response", "markdown"],
+      title: gt`Copy Last Assistant Reply`,
+      icon: <CopyIcon className={ITEM_ICON_CLASS} />,
+      shortcutCommand: "thread.copyLastReply",
+      run: () => copyLastReply(replyThread),
+    });
   }
 
   if (activeThreadReferenceCopyTarget !== null) {
@@ -3129,6 +3146,18 @@ function OpenCommandPaletteDialog(props: {
       if (matchingItem) {
         executeItem(matchingItem);
       }
+      return;
+    }
+    if (
+      command === "thread.copyLastReply" &&
+      replyThread !== null &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat) return;
+      setOpen(false);
+      void copyLastReply(replyThread);
       return;
     }
     if (command === "thread.copyReference") {

@@ -250,6 +250,28 @@ describe("split/new/close terminal shortcuts", () => {
   });
 });
 
+it("copies the last reply only in desktop chats, leaving terminals and previews alone", () => {
+  for (const platform of ["MacIntel", "Win32", "Linux x86_64"]) {
+    const mac = platform === "MacIntel";
+    const input = event({
+      key: mac ? "ç" : "c",
+      code: "KeyC",
+      ctrlKey: !mac,
+      metaKey: mac,
+      altKey: true,
+    });
+    const resolve = (context: {
+      isDesktop: boolean;
+      terminalFocus?: boolean;
+      previewFocus?: boolean;
+    }) => resolveShortcutCommand(input, DEFAULT_RESOLVED_KEYBINDINGS, { platform, context });
+    assert.equal(resolve({ isDesktop: true }), "thread.copyLastReply");
+    assert.isNull(resolve({ isDesktop: false }));
+    assert.isNull(resolve({ isDesktop: true, terminalFocus: true }));
+    assert.isNull(resolve({ isDesktop: true, previewFocus: true }));
+  }
+});
+
 describe("thread navigation helpers", () => {
   it("keeps default thread jumps off the web so the browser can switch tabs", () => {
     const input = event({ key: "1", metaKey: true });

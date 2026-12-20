@@ -66,6 +66,7 @@ import {
   type OrchestrationV2IdleCompaction,
   type WorktreeSetupSnapshot,
   type OrchestrationV2ProjectedTurnItem,
+  type OrchestrationV2Run,
   type RunAttemptId,
   type RuntimeRequestId,
   RunId,
@@ -764,6 +765,33 @@ function viewedImagesRows(
   return images.length === 0
     ? []
     : [{ kind: "viewed-images", id: `${groupId}:viewed-images`, createdAt, images }];
+}
+
+export function lastAssistantReplyForCopy({
+  visibleTurnItems,
+  runs,
+}: {
+  visibleTurnItems: ReadonlyArray<OrchestrationV2ProjectedTurnItem>;
+  runs: ReadonlyArray<Pick<OrchestrationV2Run, "id" | "status">>;
+}): string | null {
+  // A provider can finish individual messages before the turn ends. Inherited
+  // messages in a fork may have no corresponding run in this thread.
+  const unfinished = new Set(runs.filter((run) => run.status !== "completed").map((run) => run.id));
+  for (let i = visibleTurnItems.length - 1; i >= 0; i--) {
+    const { item } = visibleTurnItems[i]!;
+    if (
+      item.type !== "assistant_message" ||
+      item.status !== "completed" ||
+      item.streaming ||
+      item.delivery === "async" ||
+      (item.phase !== undefined && item.phase !== "final_answer") ||
+      (item.runId !== null && unfinished.has(item.runId)) ||
+      !item.text.trim()
+    )
+      continue;
+    return renderCodexDirectivesForCopy(item.text);
+  }
+  return null;
 }
 
 export function resolveAssistantMessageCopyState({
