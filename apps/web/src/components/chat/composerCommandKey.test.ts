@@ -24,6 +24,7 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
     canSteer: true,
     followUpBehavior: "queue",
     isSoftwareKeyboardOpen: false,
+    planModeUiEnabled: false,
     isLiteralPendingAnswer: false,
     readPromptHistory: () => ({ entries: [], earlier: null }),
     canRecallPromptHistory: () => false,
@@ -58,6 +59,7 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
     setComposerTrigger: vi.fn(),
     setComposerHighlightedItemId: vi.fn(),
     dismissComposerTrigger: vi.fn(),
+    toggleInteractionMode: vi.fn(),
     nudgeComposerMenuHighlight: vi.fn(),
     onSelectComposerItem: vi.fn(),
     resolveActiveComposerTrigger: () => ({ trigger: null }),
@@ -196,4 +198,34 @@ describe("composer menu arrows", () => {
       expect(onSelectComposerItem).toHaveBeenCalledTimes(1);
     },
   );
+});
+
+describe("Shift+Tab plan mode toggle", () => {
+  it("toggles interaction mode when planModeUiEnabled is true and list outdent does not apply", () => {
+    const { input } = setup("hello world", true);
+    const toggleInteractionMode = vi.fn();
+    const onKey = composerCommandKeyHandler({
+      ...input,
+      planModeUiEnabled: true,
+      toggleInteractionMode,
+    });
+    const preventDefault = vi.fn();
+    expect(
+      onKey("Tab", { ...keyEvent("Tab", true), preventDefault } as unknown as KeyboardEvent),
+    ).toBe(true);
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(toggleInteractionMode).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not toggle interaction mode when planModeUiEnabled is false", () => {
+    const { input } = setup("hello world", true);
+    const toggleInteractionMode = vi.fn();
+    const onKey = composerCommandKeyHandler({
+      ...input,
+      planModeUiEnabled: false,
+      toggleInteractionMode,
+    });
+    expect(onKey("Tab", keyEvent("Tab", true))).toBe(false);
+    expect(toggleInteractionMode).not.toHaveBeenCalled();
+  });
 });

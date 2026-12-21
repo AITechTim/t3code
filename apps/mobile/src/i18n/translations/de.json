@@ -14187,5 +14187,17 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Aus Warteschlange entfernen",
-  "a8edc9a3b31cf829": "Aus Warteschlange entfernen?"
+  "a8edc9a3b31cf829": "Aus Warteschlange entfernen?",
+  "f5293dc1049d47c1": "Composer",
+  "d2fc7f216d9cea79": "Planungsmodus",
+  "3f2d3380a3dd0af6": "Zeigt Planungsmodus-Steuerelemente sowie /plan- oder /default-Befehle für Agents, die Planung unterstützen. Aus sendet jede Nachricht im Build-Modus.",
+  "1c0cb0cb37c85a9b": "planungsmodus",
+  "bc6d8753f0306e15": "build plan",
+  "f1e1dc74eb233c16": "Planen",
+  "bd1aa7048b3f604e": "Planungsmodus ein",
+  "05af6d362a843d90": "Planungsmodus aus",
+  "dcbbcbc031fb4fdd": "Wechselt zurück in den Build-Modus",
+  "6a5588fb41ed3515": "Wechselt in den Planungsmodus",
+  "b43ed152123f19ae": "In den Planungsmodus wechseln",
+  "6ee2e2c9bc1ef39b": "In den Build-Modus wechseln"
 }

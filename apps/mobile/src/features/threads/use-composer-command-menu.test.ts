@@ -82,6 +82,20 @@ describe("mobile slash commands", () => {
     expect(build(false)).toEqual(["pcmd:clear"]);
     expect(build(true, false)).toEqual([]);
   });
+
+  it("offers /plan and /default when plan mode is enabled for the provider", () => {
+    const items = buildComposerSlashCommandItems({
+      query: "",
+      atMessageStart: true,
+      hasThread: true,
+      offersPlanMode: true,
+      selectedProviderStatus: {
+        driver: ProviderDriverKind.make("codex"),
+        slashCommands: [{ name: "plan", description: "Provider plan" }],
+      },
+    });
+    expect(items.map((item) => item.id)).toEqual(["cmd:model", "cmd:plan", "cmd:default"]);
+  });
 });
 
 describe("mobile model mentions", () => {

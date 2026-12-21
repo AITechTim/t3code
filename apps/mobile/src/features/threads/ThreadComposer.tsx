@@ -13,11 +13,13 @@ import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/at
 import { pastedTextDisposition, replaceTextSelection } from "@t3tools/client-runtime/text-paste";
 import {
   AuthOrchestrationOperateScope,
+  DEFAULT_PROVIDER_INTERACTION_MODE,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type EnvironmentId,
   type MessageId,
   type ModelSelection,
+  type ProviderInteractionMode,
   type ServerConfig as T3ServerConfig,
   type UsageLimitsReport,
 } from "@t3tools/contracts";
@@ -47,11 +49,13 @@ import { scopedThreadKey } from "../../lib/scopedEntities";
 import {
   getComposerDraftSnapshot,
   setComposerDraftText,
+  updateComposerDraftSettings,
   composerContextImportsAtom,
   countComposerDraftAttachmentsAfterSelection,
   useComposerDraft,
   useComposerDraftResetGeneration,
 } from "../../state/use-composer-drafts";
+import { useLegacyPlanModeState } from "./use-legacy-plan-mode-enabled";
 import { keptQueuedEditAttachments, type QueuedRunEdit } from "../../state/queued-run-edit";
 import type { ComposerDocumentAttachment } from "../../lib/composerContext";
 import { useProject, useProjects, useVisibleThreadShells } from "../../state/entities";
@@ -304,7 +308,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     text: draftMessage,
     attachments: draftAttachments,
     context: draftContext,
+    interactionMode: draftInteractionMode,
   } = useComposerDraft(composerDraftKey);
+  const { enabled: planModeEnabled } = useLegacyPlanModeState();
   const queuedEdit = props.queuedEdit ?? null;
   const queuedEditAttachments =
     queuedEdit === null ? [] : keptQueuedEditAttachments(queuedEdit.edit, draftContext);
@@ -357,6 +363,22 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       ) ?? null
     );
   })();
+  const supportsPlanMode =
+    planModeEnabled &&
+    queuedEdit === null &&
+    selectedProviderStatus?.showInteractionModeToggle === true;
+  const interactionMode: ProviderInteractionMode = supportsPlanMode
+    ? (draftInteractionMode ?? props.selectedThread.interactionMode)
+    : DEFAULT_PROVIDER_INTERACTION_MODE;
+  const canTogglePlanMode =
+    supportsPlanMode &&
+    props.canOperateThread &&
+    !props.activeThreadBusy &&
+    props.interactionLocked !== true;
+  const updateInteractionMode = (mode: ProviderInteractionMode) => {
+    if (!canTogglePlanMode) return;
+    updateComposerDraftSettings(composerDraftKey, { interactionMode: mode });
+  };
   const openDraftDocument = (attachment: ComposerDocumentAttachment) => {
     Keyboard.dismiss();
     navigation.navigate("ThreadAttachment", {
@@ -456,6 +478,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     modelOptions: mentionModelOptions,
     modelProviders: props.serverConfig?.providers,
     ...(props.onFreshSession === undefined ? {} : { onFreshSession: props.onFreshSession }),
+    ...(canTogglePlanMode ? { onUpdateInteractionMode: updateInteractionMode } : {}),
     offersSideChat: props.offersSideChat === true,
   });
   const voiceInput = useVoiceInputController({
@@ -594,6 +617,19 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     if (pendingPastedTextAttachmentCountRef.current > 0) return;
     if (usageLimitsOffered && isUsageLimitsCommand(draftMessage) && draftAttachments.length === 0) {
       if (openUsageLimits()) onChangeDraftMessage("");
+      return;
+    }
+    const standalonePlanMatch =
+      canTogglePlanMode && draftAttachments.length === 0 && draftContext === undefined
+        ? /^\/(plan|default)\s*$/i.exec(draftMessage.trim())
+        : null;
+    if (standalonePlanMatch) {
+      const nextMode: ProviderInteractionMode =
+        standalonePlanMatch[1]?.toLowerCase() === "plan"
+          ? "plan"
+          : DEFAULT_PROVIDER_INTERACTION_MODE;
+      updateInteractionMode(nextMode);
+      onChangeDraftMessage("");
       return;
     }
     const threadKey = scopedThreadKey(props.environmentId, props.selectedThread.id);
@@ -802,6 +838,27 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         onPress={compactBeforeSend.toggleKeepFullHistory}
       />
     ) : null;
+
+  const planModeControl = supportsPlanMode ? (
+    <ComposerInlineControl
+      size={usesLargeControls ? "large" : "regular"}
+      icon="doc.text"
+      label={gt`Plan`}
+      iconOnly={!compactEditor.isExpanded}
+      selected={interactionMode === "plan"}
+      showChevron={false}
+      disabled={!canTogglePlanMode}
+      accessibilityLabel={interactionMode === "plan" ? gt`Plan mode on` : gt`Plan mode off`}
+      accessibilityHint={
+        interactionMode === "plan" ? gt`Switches back to build mode` : gt`Switches to plan mode`
+      }
+      onPress={() =>
+        updateInteractionMode(
+          interactionMode === "plan" ? DEFAULT_PROVIDER_INTERACTION_MODE : "plan",
+        )
+      }
+    />
+  ) : null;
 
   return (
     <Animated.View
@@ -1157,6 +1214,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   entering={compactEditor.toolbarControlsEntering}
                 >
                   {compactControl}
+                  {planModeControl}
                   {modelControl}
                 </Animated.View>
                 <ComposerDictationButton

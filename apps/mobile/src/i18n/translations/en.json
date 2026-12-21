@@ -13926,5 +13926,17 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Remove from queue",
-  "a8edc9a3b31cf829": "Remove from queue?"
+  "a8edc9a3b31cf829": "Remove from queue?",
+  "f5293dc1049d47c1": "Composer",
+  "d2fc7f216d9cea79": "Plan mode",
+  "3f2d3380a3dd0af6": "Show Plan mode controls and /plan or /default commands for agents that support planning. Off sends every message in build mode.",
+  "1c0cb0cb37c85a9b": "plan mode",
+  "bc6d8753f0306e15": "build plan",
+  "f1e1dc74eb233c16": "Plan",
+  "bd1aa7048b3f604e": "Plan mode on",
+  "05af6d362a843d90": "Plan mode off",
+  "dcbbcbc031fb4fdd": "Switches back to build mode",
+  "6a5588fb41ed3515": "Switches to plan mode",
+  "b43ed152123f19ae": "Switch to plan mode",
+  "6ee2e2c9bc1ef39b": "Switch to build mode"
 }

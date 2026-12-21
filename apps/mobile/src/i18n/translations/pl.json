@@ -15242,5 +15242,17 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Usuń z kolejki",
-  "a8edc9a3b31cf829": "Usuń z kolejki?"
+  "a8edc9a3b31cf829": "Usuń z kolejki?",
+  "f5293dc1049d47c1": "Kompozytor",
+  "d2fc7f216d9cea79": "Tryb planowania",
+  "3f2d3380a3dd0af6": "Pokazuje elementy sterujące trybu planowania oraz polecenia /plan i /default dla agentów obsługujących planowanie. Wyłączony wysyła każdą wiadomość w trybie budowania.",
+  "1c0cb0cb37c85a9b": "tryb planowania",
+  "bc6d8753f0306e15": "build plan",
+  "f1e1dc74eb233c16": "Plan",
+  "bd1aa7048b3f604e": "Tryb planowania włączony",
+  "05af6d362a843d90": "Tryb planowania wyłączony",
+  "dcbbcbc031fb4fdd": "Przełącza z powrotem w tryb budowania",
+  "6a5588fb41ed3515": "Przełącza w tryb planowania",
+  "b43ed152123f19ae": "Przełącz na tryb planowania",
+  "6ee2e2c9bc1ef39b": "Przełącz na tryb budowania"
 }

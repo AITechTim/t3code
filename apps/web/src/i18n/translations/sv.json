@@ -23264,5 +23264,10 @@
   "020d18c320e5dd3f": "Flytta ned",
   "f706aecb14cff5d5": ["Indata: ", ["tokens"], ", ", ["cached"], " cachade"],
   "4dfea773d58f15a8": ["Indata: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Utdata: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Utdata: ", ["tokens"]],
+  "d2fc7f216d9cea79": "Planeringsläge",
+  "fb2a21609106322d": "Växla den här tråden till planeringsläge",
+  "0c40f93cd2ec8bba": "Växla tillbaka den här tråden till vanligt byggläge",
+  "dd82cbf643badf7a": "Visar en växel för planeringsläge i meddelandefältet för agenter som stöder det, tillsammans med /plan, /default och Skift+Tab. Av skickar varje meddelande i byggläge.",
+  "3264b4b38d0e807f": "beta bygg plan planeringsläge meddelandefält växel"
 }

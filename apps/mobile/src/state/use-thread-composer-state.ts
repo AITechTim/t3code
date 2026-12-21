@@ -1,3 +1,8 @@
+import {
+  resolvePendingTaskInteractionMode,
+  resolveProviderInteractionMode,
+} from "./legacy-plan-mode";
+import { useLegacyPlanModeState } from "../features/threads/use-legacy-plan-mode-enabled";
 import { useComposerAttachmentActions } from "./use-composer-attachment-actions";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Effect from "effect/Effect";
@@ -377,8 +382,19 @@ export function useThreadComposerState(input: {
     selectedDraft.freshContext === true,
   );
   const runtimeMode = threadDraftSettings.runtimeMode ?? selectedThread?.runtimeMode ?? null;
-  // Plan mode is not offered to users; every send runs in build mode.
-  const interactionMode = selectedThread ? DEFAULT_PROVIDER_INTERACTION_MODE : null;
+  const { enabled: planModeEnabled } = useLegacyPlanModeState();
+  const selectedProvider =
+    serverConfig?.providers.find(
+      (provider) => provider.instanceId === modelSelection?.instanceId,
+    ) ?? null;
+  const interactionMode = selectedThread
+    ? planModeEnabled
+      ? resolveProviderInteractionMode(
+          selectedProvider,
+          threadDraftSettings.interactionMode ?? selectedThread.interactionMode,
+        )
+      : DEFAULT_PROVIDER_INTERACTION_MODE
+    : null;
   const canSwitchThreadProvider = threadAllowsProviderSwitch({
     thread: selectedThreadShell,
     projection: selectedThreadProjection?.projection,
@@ -950,7 +966,14 @@ export function useThreadComposerState(input: {
       context: draft.context,
       modelSelection,
       runtimeMode: draft.runtimeMode ?? thread.runtimeMode,
-      interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+      interactionMode: resolvePendingTaskInteractionMode({
+        planModeEnabled,
+        draftInteractionMode: draft.interactionMode ?? thread.interactionMode,
+        provider:
+          serverConfig?.providers.find(
+            (provider) => provider.instanceId === modelSelection.instanceId,
+          ) ?? null,
+      }),
       ...(compactBeforeSend
         ? { compactBeforeSend, dispatchMode: "queue" as const }
         : followUpDispatchMode === null

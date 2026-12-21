@@ -14007,5 +14007,17 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Ta bort från kön",
-  "a8edc9a3b31cf829": "Ta bort från kön?"
+  "a8edc9a3b31cf829": "Ta bort från kön?",
+  "f5293dc1049d47c1": "Meddelandefält",
+  "d2fc7f216d9cea79": "Planeringsläge",
+  "3f2d3380a3dd0af6": "Visar reglage för planeringsläge och kommandona /plan eller /default för agenter som stöder planering. Av skickar varje meddelande i byggläge.",
+  "1c0cb0cb37c85a9b": "planeringsläge",
+  "bc6d8753f0306e15": "bygg plan",
+  "f1e1dc74eb233c16": "Plan",
+  "bd1aa7048b3f604e": "Planeringsläge på",
+  "05af6d362a843d90": "Planeringsläge av",
+  "dcbbcbc031fb4fdd": "Växlar tillbaka till byggläge",
+  "6a5588fb41ed3515": "Växlar till planeringsläge",
+  "b43ed152123f19ae": "Växla till planeringsläge",
+  "6ee2e2c9bc1ef39b": "Växla till byggläge"
 }

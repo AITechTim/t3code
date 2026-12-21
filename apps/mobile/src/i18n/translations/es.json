@@ -14153,5 +14153,17 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Quitar de la cola",
-  "a8edc9a3b31cf829": "¿Quitar de la cola?"
+  "a8edc9a3b31cf829": "¿Quitar de la cola?",
+  "f5293dc1049d47c1": "Compositor",
+  "d2fc7f216d9cea79": "Modo de planificación",
+  "3f2d3380a3dd0af6": "Muestra los controles del modo de planificación y los comandos /plan o /default para los agentes que admiten planificación. Desactivado envía cada mensaje en modo build.",
+  "1c0cb0cb37c85a9b": "modo de planificación",
+  "bc6d8753f0306e15": "build plan",
+  "f1e1dc74eb233c16": "Plan",
+  "bd1aa7048b3f604e": "Modo de planificación activado",
+  "05af6d362a843d90": "Modo de planificación desactivado",
+  "dcbbcbc031fb4fdd": "Vuelve al modo build",
+  "6a5588fb41ed3515": "Cambia al modo de planificación",
+  "b43ed152123f19ae": "Cambiar al modo de planificación",
+  "6ee2e2c9bc1ef39b": "Cambiar al modo build"
 }

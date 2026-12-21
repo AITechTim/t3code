@@ -575,6 +575,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta boring sidebar folder rows multiline branch pull request details")],
   },
   {
+    id: "plan-mode",
+    title: msg("Plan mode"),
+    to: "/settings/labs",
+    searchTerms: [msg("beta build plan composer toggle")],
+  },
+  {
     id: "thread-popout-windows",
     title: msg("Thread pop-out windows"),
     to: "/settings/labs",

@@ -44,6 +44,7 @@ export function LabsSettingsPanel() {
       <SettingsSection id="beta" title={gt`Beta`}>
         <BoringSidebarRow />
         <ThreadGroupsRow />
+        <PlanModeRow />
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         {/* Clerk is only mounted when this build has T3 Connect. */}
         {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
@@ -56,6 +57,27 @@ export function LabsSettingsPanel() {
         <AgentFeedbackRow />
       </SettingsSection>
     </SettingsPageContainer>
+  );
+}
+
+function PlanModeRow() {
+  const searchableSetting = useSearchableSetting();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  const gt = useGT();
+  return (
+    <SettingsRow
+      {...searchableSetting("plan-mode")}
+      devicePreference
+      description={gt`Show a Plan mode toggle in the composer for agents that support it, along with /plan, /default, and Shift+Tab. Off sends every message in build mode.`}
+      control={
+        <Switch
+          checked={settings.planModeEnabled}
+          onCheckedChange={(checked) => updateSettings({ planModeEnabled: Boolean(checked) })}
+          aria-label={gt`Plan mode`}
+        />
+      }
+    />
   );
 }
 

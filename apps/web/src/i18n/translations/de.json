@@ -23493,5 +23493,10 @@
   "020d18c320e5dd3f": "Nach unten",
   "f706aecb14cff5d5": ["Eingabe: ", ["tokens"], ", ", ["cached"], " im Cache"],
   "4dfea773d58f15a8": ["Eingabe: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Ausgabe: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Ausgabe: ", ["tokens"]],
+  "d2fc7f216d9cea79": "Planungsmodus",
+  "fb2a21609106322d": "Diesen Thread in den Planungsmodus umschalten",
+  "0c40f93cd2ec8bba": "Diesen Thread zurück in den normalen Build-Modus umschalten",
+  "dd82cbf643badf7a": "Zeigt im Composer einen Schalter für den Planungsmodus bei Agents, die ihn unterstützen, zusammen mit /plan, /default und Umschalt+Tab. Aus sendet jede Nachricht im Build-Modus.",
+  "3264b4b38d0e807f": "beta build plan planungsmodus composer schalter"
 }

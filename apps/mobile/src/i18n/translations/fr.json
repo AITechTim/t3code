@@ -14194,5 +14194,17 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Retirer de la file d’attente",
-  "a8edc9a3b31cf829": "Retirer de la file d’attente ?"
+  "a8edc9a3b31cf829": "Retirer de la file d’attente ?",
+  "f5293dc1049d47c1": "Compositeur",
+  "d2fc7f216d9cea79": "Mode planification",
+  "3f2d3380a3dd0af6": "Affiche les commandes du mode planification et /plan ou /default pour les agents compatibles. Désactivé envoie chaque message en mode build.",
+  "1c0cb0cb37c85a9b": "mode planification",
+  "bc6d8753f0306e15": "build plan",
+  "f1e1dc74eb233c16": "Plan",
+  "bd1aa7048b3f604e": "Mode planification activé",
+  "05af6d362a843d90": "Mode planification désactivé",
+  "dcbbcbc031fb4fdd": "Revient au mode build",
+  "6a5588fb41ed3515": "Passe en mode planification",
+  "b43ed152123f19ae": "Passer en mode planification",
+  "6ee2e2c9bc1ef39b": "Passer en mode build"
 }

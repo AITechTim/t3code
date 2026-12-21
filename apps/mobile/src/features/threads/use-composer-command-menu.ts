@@ -3,6 +3,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import type {
   EnvironmentId,
   ProjectId,
+  ProviderInteractionMode,
   ServerProvider,
   ThreadId,
   ThreadPullRequestLink,
@@ -126,23 +127,52 @@ export function buildComposerSlashCommandItems(
     readonly offersUsageLimits?: boolean;
     /** T3's `/clear` replaces the provider's, which would clear a session T3 still treats as live. */
     readonly offersFreshSession?: boolean;
+    readonly offersPlanMode?: boolean;
     readonly offersSideChat?: boolean;
     readonly selectedProviderStatus: Pick<ServerProvider, "driver" | "slashCommands"> | null;
   },
   resolve: MessageResolver = m,
 ): ComposerCommandItem[] {
   const query = input.query.toLowerCase();
-  const items: ComposerCommandItem[] = "model".includes(query)
-    ? [
-        {
-          id: "cmd:model",
-          type: "slash-command",
-          command: "model",
-          label: "/model",
-          description: resolve(msg("Switch model")),
-        },
-      ]
-    : [];
+  const items: ComposerCommandItem[] = [
+    ...("model".includes(query)
+      ? ([
+          {
+            id: "cmd:model",
+            type: "slash-command",
+            command: "model",
+            label: "/model",
+            description: resolve(msg("Switch model")),
+          },
+        ] as const)
+      : []),
+    ...(input.offersPlanMode
+      ? ([
+          ...("plan".includes(query)
+            ? ([
+                {
+                  id: "cmd:plan",
+                  type: "slash-command",
+                  command: "plan",
+                  label: "/plan",
+                  description: resolve(msg("Switch to plan mode")),
+                },
+              ] as const)
+            : []),
+          ...("default".includes(query)
+            ? ([
+                {
+                  id: "cmd:default",
+                  type: "slash-command",
+                  command: "default",
+                  label: "/default",
+                  description: resolve(msg("Switch to build mode")),
+                },
+              ] as const)
+            : []),
+        ] as const)
+      : []),
+  ];
 
   // Providers expand commands only at the start of a message. T3 commands
   // change local state and do not have this restriction, except `/clear`.
@@ -174,6 +204,9 @@ export function buildComposerSlashCommandItems(
   for (const command of input.selectedProviderStatus?.slashCommands ?? []) {
     if (!command.name.toLowerCase().includes(query)) continue;
     if (command.name === "clear" && input.offersFreshSession) continue;
+    if (input.offersPlanMode && (command.name === "plan" || command.name === "default")) {
+      continue;
+    }
     if (command.name === "compact" && !input.hasCompactableConversation) continue;
     if (command.name === USAGE_LIMITS_COMMAND.name && input.offersUsageLimits && !input.hasThread) {
       continue;
@@ -284,6 +317,7 @@ export function useComposerCommandMenu({
   modelOptions,
   modelProviders,
   onFreshSession,
+  onUpdateInteractionMode,
   offersSideChat = false,
 }: {
   readonly draftMessage: string;
@@ -312,6 +346,7 @@ export function useComposerCommandMenu({
   readonly modelProviders?: ReadonlyArray<ServerProvider>;
   /** Arms a fresh session for the next message; absent where `/clear` is unavailable. */
   readonly onFreshSession?: () => void;
+  readonly onUpdateInteractionMode?: (mode: ProviderInteractionMode) => void;
   readonly offersSideChat?: boolean;
 }) {
   const gt = useGT();
@@ -421,6 +456,7 @@ export function useComposerCommandMenu({
           hasCompactableConversation,
           offersUsageLimits,
           offersFreshSession: onFreshSession !== undefined,
+          offersPlanMode: onUpdateInteractionMode !== undefined,
           offersSideChat,
           selectedProviderStatus: selectedProviderStatus
             ? {
@@ -698,6 +734,15 @@ export function useComposerCommandMenu({
     }
     if (item.type === "slash-command" && item.command === "clear" && onFreshSession) {
       clearTriggerThen(onFreshSession);
+      return;
+    }
+    if (
+      item.type === "slash-command" &&
+      (item.command === "plan" || item.command === "default") &&
+      onUpdateInteractionMode
+    ) {
+      const nextMode: ProviderInteractionMode = item.command === "plan" ? "plan" : "default";
+      clearTriggerThen(() => onUpdateInteractionMode(nextMode));
       return;
     }
     if (

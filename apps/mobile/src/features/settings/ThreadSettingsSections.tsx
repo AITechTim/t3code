@@ -43,6 +43,8 @@ export function SettingsLabsRouteScreen() {
   const preferences = useAtomValue(mobilePreferencesAtom);
   const boringSidebarEnabled =
     AsyncResult.isSuccess(preferences) && preferences.value.boringSidebarEnabled === true;
+  const planModeEnabled =
+    !AsyncResult.isSuccess(preferences) || preferences.value.planModeEnabled !== false;
 
   return (
     <SettingsScreen title={gt`Labs`}>
@@ -53,6 +55,21 @@ export function SettingsLabsRouteScreen() {
         contentContainerClassName="gap-6 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
+        <View className="gap-3">
+          <SettingsSection title={gt`Composer`}>
+            <SettingsSwitchRow
+              icon="hammer"
+              label={gt`Plan mode`}
+              value={planModeEnabled}
+              onValueChange={(value) => {
+                void savePreferences({ planModeEnabled: value });
+              }}
+            />
+          </SettingsSection>
+          <Text className="px-2 text-sm text-foreground-muted">
+            {gt`Show Plan mode controls and /plan or /default commands for agents that support planning. Off sends every message in build mode.`}
+          </Text>
+        </View>
         <View className="gap-3">
           <SettingsSection title={gt`Sidebar`}>
             <SettingsSwitchRow

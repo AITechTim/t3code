@@ -35,6 +35,10 @@ in place.
 
 See [images and videos](#images-and-videos-in-messages) for previewing and saving media.
 
+## Plan mode
+
+**Settings → Labs → Plan mode** controls the **Plan mode** toggle in the composer, along with `/plan`, `/default`, and `Shift+Tab` (on web and desktop). It is enabled by default in this fork and shows for agents that support planning. The choice applies to your next message and is remembered per thread. The toggle is locked while the agent is working. Steering a running turn cannot change its mode. While the setting is off, every message is sent in build mode.
+
 ## Send while the agent is working
 
 Choose your default follow-up behavior in **Settings → Chat → Follow-up behavior** (per client):
