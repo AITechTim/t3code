@@ -62,6 +62,14 @@ On web and desktop with 2+ connected machines, enable **Settings → Environment
 
 T3 Code learns which machines stay online. A machine that is online less than 22 hours on most days, such as a laptop, counts as often offline after two days of use. While another machine is connected or connecting, mobile loads without waiting for it and does not report it as failing to connect. Load balancing picks it only when no other machine can take the thread, also while it is online. There is no setting.
 
+## Remote files on mobile
+
+Open a workspace file in a thread and tap **⋮**. Choose **Edit file** to edit the source, then **Save** to write it to the connected host. **Cancel** asks before discarding changes. Editing requires write access and a complete UTF-8 read with consistent line endings. Large previews, binary files and read-only paths stay view-only. For HTML, switch to **Source** first.
+
+Save checks the host copy against the version you opened. If the file changed, copy your draft before reopening it. The check and write are separate requests, so avoid simultaneous edits on another device.
+
+Choose **Download file** to get the original bytes, including files with a shortened preview. On Android, select a destination folder without an existing file of the same name. On iOS, choose **Save to Files** in the share sheet.
+
 ## Desktop-managed SSH
 
 In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). T3 Code downloads its runtime to `~/.t3/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.

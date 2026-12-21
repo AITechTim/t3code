@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  editableWorkspaceFile,
+  matchesEditBase,
+  originalLineEndings,
   fileRoutePathSegments,
   resolveFileLinkPath,
   resolveMarkdownFileLinkPath,
@@ -47,4 +50,35 @@ describe("resolveWorkspaceRelativeFilePath", () => {
     expect(resolveWorkspaceRelativeFilePath("/repo", "/repo/../outside.txt")).toBeNull();
     expect(resolveWorkspaceRelativeFilePath(null, "/repo/main.ts")).toBeNull();
   });
+});
+
+it("only edits complete writable text with consistent line endings", () => {
+  const file = { relativePath: "file.py", contents: "", byteLength: 0, truncated: false };
+  expect(editableWorkspaceFile(file)).toBe(true);
+  for (const fields of [
+    { truncated: true },
+    { readOnly: true },
+    { exists: false },
+    { contents: "x\r\ny\n" },
+    { contents: "x\ry" },
+  ]) {
+    expect(editableWorkspaceFile({ ...file, ...fields })).toBe(false);
+  }
+  expect(originalLineEndings("x\r\n", "y\n\nz\r\n")).toBe("y\r\n\r\nz\r\n");
+  expect(originalLineEndings("x\n", "y\r\nz")).toBe("y\nz");
+});
+
+it("rejects a stale edit even when the new content has the same size or only the BOM changed", () => {
+  const base = { relativePath: "a.py", contents: "abc", byteLength: 3, truncated: false };
+  expect(matchesEditBase(base, { ...base })).toBe(true);
+  for (const change of [
+    { contents: "xyz" },
+    { byteLength: 6 },
+    { relativePath: "b.py" },
+    { readOnly: true },
+    { truncated: true },
+    { exists: false },
+  ]) {
+    expect(matchesEditBase(base, { ...base, ...change })).toBe(false);
+  }
 });

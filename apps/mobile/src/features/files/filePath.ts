@@ -1,4 +1,4 @@
-import type { FilesystemEntryMetadata } from "@t3tools/contracts";
+import type { FilesystemEntryMetadata, ProjectReadFileResult } from "@t3tools/contracts";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
 import {
   joinPath,
@@ -151,4 +151,31 @@ export function fileHeaderSubtitle(projectName: string, relativePath: string): s
   return isAbsolutePath(relativePath)
     ? parentDir
     : [projectName, parentDir].filter(Boolean).join(" · ");
+}
+
+// A native text field normalizes line endings. Mixed endings cannot be round-tripped safely.
+export function editableWorkspaceFile(file: ProjectReadFileResult): boolean {
+  return (
+    !file.truncated &&
+    !file.readOnly &&
+    file.exists !== false &&
+    !/\r(?!\n)/.test(file.contents) &&
+    !(file.contents.includes("\r\n") && /(^|[^\r])\n/.test(file.contents))
+  );
+}
+
+export function matchesEditBase(
+  original: ProjectReadFileResult,
+  current: ProjectReadFileResult,
+): boolean {
+  return (
+    editableWorkspaceFile(current) &&
+    current.relativePath === original.relativePath &&
+    current.contents === original.contents &&
+    current.byteLength === original.byteLength
+  );
+}
+
+export function originalLineEndings(original: string, edited: string): string {
+  return edited.replace(/\r?\n/g, original.includes("\r\n") ? "\r\n" : "\n");
 }

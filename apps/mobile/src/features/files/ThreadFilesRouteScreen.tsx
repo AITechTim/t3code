@@ -1,7 +1,7 @@
 import { formatFilePathForClipboard } from "@t3tools/client-runtime/media-actions";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
-import { environmentSession } from "../../state/session";
+import { environmentSession, useEnvironmentScope } from "../../state/session";
 import {
   StackActions,
   useNavigation,
@@ -16,6 +16,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useAtomValue } from "@effect/atom-react";
 import {
   type AssetResource,
+  AuthFilesystemWriteScope,
   EnvironmentId,
   ProjectReadFileError,
   type ProjectReadFileResult,
@@ -86,12 +87,15 @@ import {
   fileRoutePathSegments,
   resolveWorkspaceFilePath,
   resolveWorkspaceRelativeFilePath,
+  editableWorkspaceFile,
   isAudioPreviewFile,
   isMarkdownPreviewFile,
   isSvgImagePreviewFile,
   isVideoPreviewFile,
   needsWorkspaceFileContents,
 } from "./filePath";
+import { WorkspaceFileEditor, type FileEditTarget } from "./WorkspaceFileEditor";
+import { useWorkspaceFileDownload } from "./useWorkspaceFileDownload";
 import { useWorkspaceFileAssetUrlState } from "./workspaceFileAssetUrl";
 import { MOBILE_FULL_FILE_MAX_BYTES, useFullFileText } from "./useFullFileText";
 
@@ -738,6 +742,8 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
       : null,
   );
   const fileData = fileQuery.data as ProjectReadFileResult | null;
+  const writable = useEnvironmentScope(environmentId, AuthFilesystemWriteScope);
+  const [editing, setEditing] = useState<FileEditTarget | null>(null);
   const [fileRefreshCount, setFileRefreshCount] = useState(0);
   const fullText = useFullFileText({
     environmentId,
@@ -763,18 +769,20 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
   });
   const assetPreviewUri = assetPreview._tag === "Success" ? assetPreview.url : null;
   // The server reads only UTF-8. Like web, a file it rejects is decoded from its downloaded bytes,
-  // which covers GBK/GB18030; mobile never saves, so the decoded text cannot rewrite the file.
+  // which covers GBK/GB18030. Only the original UTF-8 read can enter the editor.
   const needsDecodedText =
     isProjectReadFileError(fileQuery.failure) && fileQuery.failure.failure === "binary_file";
-  const decodedTextResource = useMemo<AssetResource | null>(() => {
-    if (!needsDecodedText || targetPath === null || relativePath === null) return null;
+  const downloadResource = useMemo<AssetResource | null>(() => {
+    if (targetPath === null || relativePath === null) return null;
     if (threadId !== null) {
       return { _tag: "media-file", threadId, path: targetPath, disposition: "attachment" };
     }
     return cwd === null
       ? null
       : { _tag: "draft-workspace-file", cwd, path: relativePath, disposition: "attachment" };
-  }, [needsDecodedText, targetPath, relativePath, threadId, cwd]);
+  }, [targetPath, relativePath, threadId, cwd]);
+  const { busy: downloading, download } = useWorkspaceFileDownload(environmentId, downloadResource);
+  const decodedTextResource = needsDecodedText ? downloadResource : null;
   const decodedTextUrlResult = useFreshAssetUrl(environmentId, decodedTextResource, 0);
   const decodedTextUrl =
     AsyncResult.isSuccess(decodedTextUrlResult) && !decodedTextUrlResult.waiting
@@ -959,6 +967,7 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
 
   const fileMenuActions = (() => {
     if (relativePath === null) return [];
+    const editPath = resolveWorkspaceRelativeFilePath(cwd, relativePath);
     const canToggleMode = canPreview && !isImageFile && !isVideoFile && !isAudioFile && !isEpubFile;
     return [
       canToggleMode
@@ -979,6 +988,33 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
             icon: "doc.text",
             inline: true,
             onPress: () => setModeOverride({ path: relativePath, mode: "source" }),
+          } as const)
+        : null,
+      writable &&
+      environmentId &&
+      cwd &&
+      editPath &&
+      fileData &&
+      !fileQuery.isPending &&
+      editableWorkspaceFile(fileData)
+        ? ({
+            id: "edit-file",
+            title: gt`Edit file`,
+            icon: "pencil",
+            inline: false,
+            onPress: () => {
+              setTextSelectionPath(null);
+              setEditing({ environmentId, cwd, relativePath: editPath, original: fileData });
+            },
+          } as const)
+        : null,
+      downloadResource
+        ? ({
+            id: "download-file",
+            title: downloading ? gt`Downloading…` : gt`Download file`,
+            icon: "arrow.down.circle",
+            inline: false,
+            onPress: () => download(basename(relativePath)),
           } as const)
         : null,
       resolvedActiveMode === "source"
@@ -1105,6 +1141,24 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
     }
     handleReturnToThread();
   };
+
+  // Keep the draft and its original target across connection and query changes.
+  if (editing) {
+    return (
+      <WorkspaceFileEditor
+        target={editing}
+        onClose={(saved) => {
+          setEditing(null);
+          if (saved) {
+            setFileRefreshCount((count) => count + 1);
+            setPreviewRevision((current) => current + 1);
+            fileQuery.refresh();
+            metadata.refresh();
+          }
+        }}
+      />
+    );
+  }
 
   if (environmentId === null || (threadId !== null && selectedThread === null)) {
     return withInspector(
