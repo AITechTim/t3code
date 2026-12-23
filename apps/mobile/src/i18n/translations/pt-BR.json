@@ -11333,9 +11333,8 @@
       ]
     }
   ],
-  "83101c613be787d5": "Arquivo baixado",
   "5b1c5de444b1e917": "Não foi possível baixar o arquivo",
-  "3d22da7bd4498256": "Verifique a conexão e escolha uma pasta sem arquivo com o mesmo nome.",
+  "3c7bc43755f39b53": "Verifique sua conexão e tente novamente.",
   "da26d922c7e1895b": ["Forçar parada de ", ["name"]],
   "c4664e872a13bbbb": "Filtrar threads por ambiente",
   "52df2c66071357de": "Filtrar threads por projeto",

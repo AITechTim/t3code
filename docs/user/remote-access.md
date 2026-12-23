@@ -68,7 +68,7 @@ Open a workspace file in a thread and tap **⋮**. Choose **Edit file** to edit 
 
 Save checks the host copy against the version you opened. If the file changed, copy your draft before reopening it. The check and write are separate requests, so avoid simultaneous edits on another device.
 
-Choose **Download file** to get the original bytes, including files with a shortened preview. On Android, select a destination folder without an existing file of the same name. On iOS, choose **Save to Files** in the share sheet.
+Choose **Download file** to get the original bytes, including files with a shortened preview. On Android, your browser downloads the file, so check its downloads. On iOS, choose **Save to Files** in the share sheet.
 
 ## Desktop-managed SSH
 

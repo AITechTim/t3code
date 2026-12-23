@@ -3,6 +3,7 @@ import { Linking } from "react-native";
 
 const ExternalUrlTarget = Schema.Literals([
   "file-preview",
+  "file-download",
   "markdown-link",
   "pull-request",
   "provider-auth",

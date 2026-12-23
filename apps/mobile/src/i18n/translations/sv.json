@@ -11252,9 +11252,8 @@
       ]
     }
   ],
-  "83101c613be787d5": "Filen har laddats ner",
   "5b1c5de444b1e917": "Det gick inte att ladda ner filen",
-  "3d22da7bd4498256": "Kontrollera anslutningen och välj en mapp utan en fil med samma namn.",
+  "3c7bc43755f39b53": "Kontrollera anslutningen och försök igen.",
   "da26d922c7e1895b": ["Tvångsstoppa ", ["name"]],
   "c4664e872a13bbbb": "Filtrera trådar efter miljö",
   "52df2c66071357de": "Filtrera trådar efter projekt",

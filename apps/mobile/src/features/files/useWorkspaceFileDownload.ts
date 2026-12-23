@@ -5,11 +5,11 @@ import {
 } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Platform, ToastAndroid } from "react-native";
+import { Platform } from "react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { downloadAttachmentForPreview } from "../../lib/attachmentDownload";
-import { beginForegroundHandoff } from "../../lib/foreground-handoff";
+import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useRefreshAssetUrl } from "../../state/assets";
 import { readEnvironmentScope } from "../../state/session";
 
@@ -31,19 +31,10 @@ export function useWorkspaceFileDownload(
     request.current = controller;
     setBusy(true);
     await downloadOriginal(environmentId, name, signal, refresh)
-      .then((saved) => {
-        if (saved && !signal.aborted) ToastAndroid.show(gt`File downloaded`, ToastAndroid.SHORT);
-      })
       .catch((error: unknown) => {
-        if (
-          signal.aborted ||
-          (error instanceof Error && "code" in error && error.code === "ERR_PICKER_CANCELLED")
-        )
-          return;
-        Dialog.alert(
-          gt`Could not download file`,
-          gt`Check your connection and choose a folder without a file of the same name.`,
-        );
+        if (signal.aborted) return;
+        console.warn("[file-download] could not download a workspace file", error);
+        Dialog.alert(gt`Could not download file`, gt`Check your connection and try again.`);
       })
       .finally(() => {
         request.current = null;
@@ -59,22 +50,16 @@ async function downloadOriginal(
   signal: AbortSignal,
   refresh: () => Promise<string | null>,
 ) {
-  const { Directory, File } = await import("expo-file-system");
-  if (signal.aborted) return;
-  const pickFolder = async () => {
-    const finish = beginForegroundHandoff();
-    try {
-      return await Directory.pickDirectoryAsync();
-    } finally {
-      finish();
-    }
-  };
-  const folder = Platform.OS === "android" ? await pickFolder() : null;
-  if (signal.aborted || !readEnvironmentScope(environmentId, AuthFilesystemReadScope)) return;
-  // Mint the short-lived URL after the picker. Never save the text preview as the file.
+  if (!readEnvironmentScope(environmentId, AuthFilesystemReadScope)) return;
+  // Never save the text preview as the file.
   const url = await refresh();
   if (signal.aborted) return;
   if (!url) throw new Error("File URL unavailable");
+  if (Platform.OS === "android") {
+    // Expo's native download drops large files over T3 Connect; the browser resumes and installs them.
+    if (!(await tryOpenExternalUrl(url, "file-download"))) throw new Error("No browser opened");
+    return;
+  }
   const file = await downloadAttachmentForPreview({
     url,
     attachment: { name, mimeType: "application/octet-stream" },
@@ -83,12 +68,7 @@ async function downloadOriginal(
   if (!file) return;
   try {
     if (signal.aborted || !readEnvironmentScope(environmentId, AuthFilesystemReadScope)) return;
-    if (folder) {
-      await new File(file.uri).copy(folder, { overwrite: false });
-      return true;
-    } else {
-      await file.share(signal);
-    }
+    await file.share(signal);
   } finally {
     file.dispose();
   }

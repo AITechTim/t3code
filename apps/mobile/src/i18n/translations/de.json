@@ -11372,9 +11372,8 @@
       ]
     }
   ],
-  "83101c613be787d5": "Datei heruntergeladen",
   "5b1c5de444b1e917": "Datei konnte nicht heruntergeladen werden",
-  "3d22da7bd4498256": "Prüfe deine Verbindung und wähle einen Ordner ohne gleichnamige Datei.",
+  "3c7bc43755f39b53": "Prüfe deine Verbindung und versuch es erneut.",
   "da26d922c7e1895b": ["Stopp für ", ["name"], " erzwingen"],
   "c4664e872a13bbbb": "Threads nach Umgebung filtern",
   "52df2c66071357de": "Threads nach Projekt filtern",
